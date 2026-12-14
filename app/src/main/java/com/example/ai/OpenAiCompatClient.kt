@@ -217,16 +217,15 @@ class OpenAiCompatClient {
         currentImagePaths: List<String>,
         settings: GenerationSettings
     ): Flow<StreamDelta> = callbackFlow {
+        var activeCall: Call? = null
         val baseUrl = normalizeBaseUrl(provider.baseUrl)
+        val effectiveModel = modelId.trim().ifBlank { provider.selectedModelId.trim() }
+
         if (baseUrl.isBlank()) {
             close(IllegalStateException("Provider Base URL is empty."))
-            return@callbackFlow
-        }
-        val effectiveModel = modelId.trim().ifBlank { provider.selectedModelId.trim() }
-        if (effectiveModel.isBlank()) {
+        } else if (effectiveModel.isBlank()) {
             close(IllegalStateException("No Model ID selected for ${provider.name}."))
-            return@callbackFlow
-        }
+        } else {
 
         val messagesJson = JSONArray()
         if (systemPrompt.isNotBlank()) {
@@ -309,6 +308,7 @@ class OpenAiCompatClient {
         applyAuthAndHeaders(reqBuilder, provider)
 
         val call: Call = client.newCall(reqBuilder.build())
+        activeCall = call
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 if (!call.isCanceled()) {
@@ -407,9 +407,10 @@ class OpenAiCompatClient {
                 }
             }
         })
+        }
 
         awaitClose {
-            call.cancel()
+            activeCall?.cancel()
         }
     }.flowOn(Dispatchers.IO)
 }

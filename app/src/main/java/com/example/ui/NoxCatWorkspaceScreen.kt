@@ -131,10 +131,19 @@ fun NoxCatWorkspaceScreen(viewModel: NoxCatViewModel) {
     val listState = rememberLazyListState()
     val isStreamingActiveThread = streamingState.isGenerating && streamingState.threadId == activeThread?.id
 
-    LaunchedEffect(messages.size, isStreamingActiveThread, streamingState.content.length) {
+    LaunchedEffect(messages.size, isStreamingActiveThread) {
         val totalItems = messages.size + if (isStreamingActiveThread) 1 else 0
         if (totalItems > 0) {
             listState.animateScrollToItem(totalItems - 1)
+        }
+    }
+
+    LaunchedEffect(isStreamingActiveThread, streamingState.content.length / 120) {
+        if (isStreamingActiveThread) {
+            val totalItems = messages.size + 1
+            if (totalItems > 0) {
+                listState.scrollToItem(totalItems - 1)
+            }
         }
     }
 

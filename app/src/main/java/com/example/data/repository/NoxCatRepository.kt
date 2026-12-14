@@ -149,9 +149,7 @@ class NoxCatRepository(
 
     suspend fun upsertMessage(message: ChatMessageEntity) {
         chatDao.upsertMessage(message)
-        chatDao.getThreadById(message.threadId)?.let { thread ->
-            chatDao.upsertThread(thread.copy(updatedAt = System.currentTimeMillis()))
-        }
+        chatDao.touchThread(message.threadId, System.currentTimeMillis())
     }
 
     suspend fun deleteMessage(messageId: String) {

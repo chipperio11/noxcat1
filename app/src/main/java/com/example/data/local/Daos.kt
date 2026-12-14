@@ -1,10 +1,9 @@
 package com.example.data.local
 
 import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -18,8 +17,11 @@ interface ChatDao {
     @Query("SELECT * FROM chat_threads WHERE id = :id LIMIT 1")
     suspend fun getThreadById(id: String): ChatThreadEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertThread(thread: ChatThreadEntity)
+
+    @Query("UPDATE chat_threads SET updatedAt = :updatedAt WHERE id = :id")
+    suspend fun touchThread(id: String, updatedAt: Long)
 
     @Query("DELETE FROM chat_threads WHERE id = :id")
     suspend fun deleteThreadById(id: String)
@@ -36,7 +38,7 @@ interface ChatDao {
     @Query("SELECT * FROM chat_messages ORDER BY timestamp ASC")
     suspend fun getAllMessagesOnce(): List<ChatMessageEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertMessage(message: ChatMessageEntity)
 
     @Query("DELETE FROM chat_messages WHERE id = :id")
@@ -57,7 +59,7 @@ interface ProviderDao {
     @Query("SELECT * FROM provider_profiles WHERE id = :id LIMIT 1")
     suspend fun getProviderById(id: String): ProviderProfileEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertProvider(provider: ProviderProfileEntity)
 
     @Update
@@ -78,7 +80,7 @@ interface SkillDao {
     @Query("SELECT * FROM ai_skills ORDER BY isActive DESC, createdAt ASC")
     suspend fun getAllSkillsOnce(): List<AiSkillEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Upsert
     suspend fun upsertSkill(skill: AiSkillEntity)
 
     @Query("UPDATE ai_skills SET isActive = :isActive WHERE id = :id")
