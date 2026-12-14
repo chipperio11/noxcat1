@@ -1,0 +1,6 @@
+{
+  "name": "NoxCat",
+  "description": "Ultra-reactive frosted-glass mobile AI chat client with multi-provider OpenAI-compatible & Gemini support, AI Skill Fetcher, and granular context controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
